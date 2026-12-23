@@ -48,6 +48,8 @@ export type StyleCat = 'print' | 'hand' | 'craft' | 'line' | 'digital' | 'imagin
 
 import { bloomTieDye, createTieDyeEffect, setTieDyeMode, tiedyeMeta, tiedyeModes, type TieDyeMode } from './effects/tiedye'
 import { createRadenEffect, radenMeta, radenModes, setRadenMode, type RadenMode } from './effects/raden'
+import { createRubbingEffect, restartRubbing, rubbingMeta, rubbingModes, setRubbingMode, type RubbingMode } from './effects/rubbing'
+import { createScratchEffect, scratchMeta, scratchModes, setScratchMode, type ScratchMode } from './effects/scratch'
 import { createDunhuangEffect, dunhuangMeta, dunhuangModes, setDunhuangMode, type DunhuangMode } from './effects/dunhuang'
 import { createMarquetryEffect, marquetryMeta, marquetryModes, setMarquetryMode, type MarquetryMode } from './effects/marquetry'
 import { createPcbEffect, pcbMeta, pcbModes, setPcbMode, type PcbMode } from './effects/pcb'
@@ -162,6 +164,17 @@ export const STYLES: StyleDef[] = [
     setMode: (fx, id) => setNewspaperMode(fx, id as NewspaperMode),
   },
   {
+    id: 'rubbing',
+    cat: 'print',
+    short: '拓片',
+    note: '拓包扑墨 · 刻线留白',
+    meta: rubbingMeta,
+    create: withBg(createRubbingEffect, rubbingMeta.background),
+    modes: [...rubbingModes],
+    setMode: (fx, id) => setRubbingMode(fx, id as RubbingMode),
+    onEnter: (fx) => restartRubbing(fx),
+  },
+  {
     id: 'sketch',
     cat: 'hand',
     short: '素描',
@@ -266,6 +279,16 @@ export const STYLES: StyleDef[] = [
     create: withBg(createDunhuangEffect, dunhuangMeta.background),
     modes: [...dunhuangModes],
     setMode: (fx, id) => setDunhuangMode(fx, id as DunhuangMode),
+  },
+  {
+    id: 'scratch',
+    cat: 'hand',
+    short: '刮画',
+    note: '刮开黑蜡 · 露出彩虹',
+    meta: scratchMeta,
+    create: withBg(createScratchEffect, scratchMeta.background),
+    modes: [...scratchModes],
+    setMode: (fx, id) => setScratchMode(fx, id as ScratchMode),
   },
   {
     id: 'embroidery',

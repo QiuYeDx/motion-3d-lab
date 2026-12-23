@@ -30,9 +30,11 @@ type Props<M extends string, P extends string | number> = {
   /** one line about the current mode */
   note: string
   hint: string
-  camera: { y: number; z: number; look: number; fov?: number; posterZ?: number }
+  camera: { y: number; z: number; look: number; fov?: number; posterZ?: number; /** step back this much further on a phone */ phone?: number }
   /** pointer position over the stage, −1 … 1 */
   onPointer?: (x: number, y: number) => void
+  /** takes over dragging (instead of turning the scene): stage positions 0 … 1, y down */
+  onDraw?: (x0: number, y0: number, x1: number, y1: number) => void
   lights: ReactNode
   /** gets the turntable angle; must not contain lights */
   children: (spin: MotionValue<number>) => ReactNode
@@ -53,7 +55,7 @@ function Rig({ camera: c }: { camera: Props<string, string>['camera'] }) {
     const cam = camera as THREE.PerspectiveCamera
     const mobile = size.width < 760
     const aspect = size.width / size.height
-    const k = POSTER ? (c.posterZ ?? c.z) / c.z : Math.max(1, (mobile ? 0.78 : 1.45) / aspect)
+    const k = POSTER ? (c.posterZ ?? c.z) / c.z : Math.max(1, (mobile ? 0.78 * (c.phone ?? 1) : 1.45) / aspect)
     cam.position.set(0, c.look + (c.y - c.look) * k, c.z * k)
     cam.lookAt(0, c.look, 0)
     cam.setViewOffset(size.width, size.height, mobile || POSTER ? 0 : -0.19 * size.width, (mobile && !POSTER ? 0.15 : 0.02) * size.height, size.width, size.height)
@@ -67,7 +69,7 @@ export function StylePage<M extends string, P extends string | number>(p: Props<
   const [mobile] = useState(() => window.innerWidth < 760)
   const split = useOriginalSplit(mobile ? 0.5 : 0.68)
   const spin = useMotionValue(0)
-  const drag = useRef<{ x: number; id: number } | null>(null)
+  const drag = useRef<{ x: number; y: number; id: number } | null>(null)
   const glide = useRef<{ stop: () => void } | null>(null)
   const label = p.modes.find((m) => m.id === p.mode)!.label
   const i = p.param.items.findIndex((o) => o.value === p.param.value)
@@ -75,6 +77,7 @@ export function StylePage<M extends string, P extends string | number>(p: Props<
   const up = (e: React.PointerEvent) => {
     if (drag.current?.id !== e.pointerId) return
     drag.current = null
+    if (p.onDraw) return
     glide.current = animate(spin, spin.get(), { type: 'inertia', velocity: spin.getVelocity(), power: 0.5, timeConstant: 700 })
   }
   return (
@@ -84,14 +87,17 @@ export function StylePage<M extends string, P extends string | number>(p: Props<
       onPointerDown={(e) => {
         if ((e.target as HTMLElement).closest('.dock, .osplit-knob')) return
         glide.current?.stop()
-        drag.current = { x: e.clientX, id: e.pointerId }
+        drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId }
+        if (p.onDraw) p.onDraw(e.clientX / window.innerWidth, e.clientY / window.innerHeight, e.clientX / window.innerWidth, e.clientY / window.innerHeight)
         e.currentTarget.setPointerCapture(e.pointerId)
       }}
       onPointerMove={(e) => {
         p.onPointer?.((e.clientX / window.innerWidth) * 2 - 1, 1 - (e.clientY / window.innerHeight) * 2)
         if (drag.current?.id !== e.pointerId) return
-        spin.set(spin.get() + (e.clientX - drag.current.x) * 0.008)
+        if (p.onDraw) p.onDraw(drag.current.x / window.innerWidth, drag.current.y / window.innerHeight, e.clientX / window.innerWidth, e.clientY / window.innerHeight)
+        else spin.set(spin.get() + (e.clientX - drag.current.x) * 0.008)
         drag.current.x = e.clientX
+        drag.current.y = e.clientY
       }}
       onPointerUp={up}
       onPointerCancel={up}
