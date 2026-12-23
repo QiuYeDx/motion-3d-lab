@@ -47,6 +47,10 @@ import { createMarkerEffect, drawMarker, markerMeta, markerModes, setMarkerMode,
 export type StyleCat = 'print' | 'hand' | 'craft' | 'line' | 'digital' | 'imaging'
 
 import { bloomTieDye, createTieDyeEffect, setTieDyeMode, tiedyeMeta, tiedyeModes, type TieDyeMode } from './effects/tiedye'
+import { createRadenEffect, radenMeta, radenModes, setRadenMode, type RadenMode } from './effects/raden'
+import { createDunhuangEffect, dunhuangMeta, dunhuangModes, setDunhuangMode, type DunhuangMode } from './effects/dunhuang'
+import { createMarquetryEffect, marquetryMeta, marquetryModes, setMarquetryMode, type MarquetryMode } from './effects/marquetry'
+import { createPcbEffect, pcbMeta, pcbModes, setPcbMode, type PcbMode } from './effects/pcb'
 /** rail groups, in display order */
 export const STYLE_CATS: { id: StyleCat; label: string }[] = [
   { id: 'print', label: '印刷与版画' },
@@ -254,6 +258,16 @@ export const STYLES: StyleDef[] = [
     setMode: (fx, id) => setPointillismMode(fx, id as PointillismMode),
   },
   {
+    id: 'dunhuang',
+    cat: 'hand',
+    short: '敦煌',
+    note: '叠晕 · 铁线描 · 剥落',
+    meta: dunhuangMeta,
+    create: withBg(createDunhuangEffect, dunhuangMeta.background),
+    modes: [...dunhuangModes],
+    setMode: (fx, id) => setDunhuangMode(fx, id as DunhuangMode),
+  },
+  {
     id: 'embroidery',
     cat: 'craft',
     short: '刺绣',
@@ -356,6 +370,26 @@ export const STYLES: StyleDef[] = [
     modes: knitModes,
     setMode: (fx, id) => setKnitMode(fx, id as KnitMode),
     onEnter: (fx) => knitIn(fx),
+  },
+  {
+    id: 'raden',
+    cat: 'craft',
+    short: '螺钿',
+    note: '贝片干涉 · 金粉勾线',
+    meta: radenMeta,
+    create: withBg(createRadenEffect, radenMeta.background),
+    modes: [...radenModes],
+    setMode: (fx, id) => setRadenMode(fx, id as RadenMode),
+  },
+  {
+    id: 'marquetry',
+    cat: 'craft',
+    short: '木镶嵌',
+    note: '木皮拼花 · 纹理随光',
+    meta: marquetryMeta,
+    create: withBg(createMarquetryEffect, marquetryMeta.background),
+    modes: [...marquetryModes],
+    setMode: (fx, id) => setMarquetryMode(fx, id as MarquetryMode),
   },
   {
     id: 'toon',
@@ -478,6 +512,16 @@ export const STYLES: StyleDef[] = [
     create: withBg(createMosaicEffect, mosaicMeta.background),
     modes: mosaicModes,
     setMode: (fx, id) => setMosaicMode(fx, id as MosaicMode),
+  },
+  {
+    id: 'pcb',
+    cat: 'digital',
+    short: '电路板',
+    note: '双层走线 · 镀金铜皮',
+    meta: pcbMeta,
+    create: withBg(createPcbEffect, pcbMeta.background),
+    modes: [...pcbModes],
+    setMode: (fx, id) => setPcbMode(fx, id as PcbMode),
   },
   {
     id: 'thermal',
