@@ -3,9 +3,10 @@ import { AnimatePresence, motion } from 'motion/react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as THREE from 'three'
 import { MorphCloud, type MorphCloudHandle } from '../../lib/MorphCloud'
+import { POSTER } from '../../lib/iso'
 import { shuffle3, sphere, textPoints } from '../../lib/shapes'
 
-const COUNT = typeof window !== 'undefined' && window.innerWidth < 760 ? 16000 : 30000
+const COUNT = typeof window !== 'undefined' && window.innerWidth < 760 ? 26000 : 64000
 const WORDS = ['MOTION', '等距 × 粒子', '3D LAB', '你好，世界', 'SHIP IT']
 const PALETTES: [string, string, string][] = [
   ['#ff6b4a', '#ffb36b', '#fff1e6'],
@@ -14,6 +15,17 @@ const PALETTES: [string, string, string][] = [
   ['#ff7bd5', '#ffb36b', '#fff0fa'],
   ['#f2c46d', '#ff8a5c', '#fff7e6'],
 ]
+
+/** glyphs with thickness: the sampled points are spread through a slab, a little denser on its two faces */
+function solidText(text: string) {
+  const p = textPoints(text, COUNT, fitWidth(text))
+  const depth = Math.min(0.55, 2.4 / Math.max(3, text.length))
+  for (let i = 2; i < p.length; i += 3) {
+    const u = Math.random() * 2 - 1
+    p[i] = Math.sign(u) * Math.pow(Math.abs(u), 0.45) * depth * 0.5
+  }
+  return p
+}
 
 /** world width visible at z=0 for the camera below (z=8, fov 42) */
 function fitWidth(text: string) {
@@ -26,7 +38,7 @@ function Tilt({ children }: { children: React.ReactNode }) {
   const g = useRef<THREE.Group>(null)
   useFrame((s, dt) => {
     if (!g.current) return
-    g.current.rotation.y = THREE.MathUtils.damp(g.current.rotation.y, s.pointer.x * 0.35, 3, dt)
+    g.current.rotation.y = THREE.MathUtils.damp(g.current.rotation.y, s.pointer.x * 0.3 + (POSTER ? 0.2 : Math.sin(s.clock.elapsedTime * 0.5) * 0.2), 3, dt)
     g.current.rotation.x = THREE.MathUtils.damp(g.current.rotation.x, -s.pointer.y * 0.25, 3, dt)
   })
   return <group ref={g}>{children}</group>
@@ -43,7 +55,7 @@ export default function ParticleType() {
     for (let i = 0; i < s.length; i++) s[i] *= 1.25
     return s
   }, [])
-  const initial = useMemo(() => textPoints(WORDS[0], COUNT, fitWidth(WORDS[0])), [])
+  const initial = useMemo(() => solidText(WORDS[0]), [])
   const timers = useRef<number[]>([])
 
   const show = useCallback(
@@ -54,7 +66,7 @@ export default function ParticleType() {
         window.setTimeout(() => {
           setWord(text)
           setPal(p)
-          cloud.current?.morphTo(textPoints(text, COUNT, fitWidth(text)), { duration: 2.4, scatter: 0.6 })
+          cloud.current?.morphTo(solidText(text), { duration: 2.4, scatter: 0.6 })
         }, 1250),
       ]
     },
@@ -77,12 +89,12 @@ export default function ParticleType() {
     <div className="stage" style={{ background: 'radial-gradient(90% 70% at 50% 45%, #1a1416 0%, #0b0a0c 72%)' }}>
       <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 8], fov: 42 }} gl={{ antialias: false, alpha: true }}>
         <Tilt>
-          <MorphCloud ref={cloud} count={COUNT} initial={initial} colors={PALETTES[pal]} size={40} stagger={0.5} />
+          <MorphCloud ref={cloud} count={COUNT} initial={initial} colors={PALETTES[pal]} size={34} stagger={0.5} gain={3.4} pointer />
         </Tilt>
       </Canvas>
       <div className="overlay">
         <div className="big-label" style={{ bottom: 104 }}>
-          <p className="big-label-meta">{COUNT.toLocaleString()} particles · canvas-sampled glyphs</p>
+          <p className="big-label-meta">{COUNT.toLocaleString()} particles · 划过文字把它拨开</p>
           <AnimatePresence mode="popLayout" initial={false}>
             <motion.p
               key={word}

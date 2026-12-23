@@ -785,7 +785,7 @@ const css = `
   position: absolute; left: clamp(24px, 6vw, 96px); bottom: 112px;
   max-width: 430px; pointer-events: none !important;
 }
-.so-copy { isolation: isolate; }
+.so-copy { isolation: isolate; --fg-2: rgba(250, 244, 240, .86); text-shadow: 0 0 18px rgba(20, 8, 26, .55), 0 1px 3px rgba(20, 8, 26, .4); }
 .so-copy::before {
   content: ''; position: absolute; z-index: -1; left: -140px; right: -160px; top: -90px; bottom: -70px;
   background: radial-gradient(closest-side, rgba(6, 8, 18, .42), rgba(6, 8, 18, .2) 55%, transparent);

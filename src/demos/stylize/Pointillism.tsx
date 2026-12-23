@@ -588,7 +588,7 @@ const css = `
 .pt canvas { display: block; }
 .pt-copy { pointer-events: none !important; --soft-bg: #f1ead9; }
 .pt-modern .pt-copy { --soft-bg: #fbfaf6; }
-.pt-copy .scrim { opacity: .9; }
+.pt-copy .scrim { opacity: .96; left: -170px; right: -170px; height: 620px; }
 .pt-copy .kicker { color: #4f4a40; }
 .pt-copy .kicker i { background: #e2802f; box-shadow: 9px 0 0 #2e47a3, 18px 0 0 #a4c24a; margin-right: 18px; }
 .pt-copy h1 { font-size: clamp(36px, 4.1vw, 56px); color: #22201c; }

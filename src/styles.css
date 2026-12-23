@@ -577,7 +577,7 @@ a.chip:hover {
   top: 50%;
   height: 560px;
   transform: translateY(-50%);
-  background: radial-gradient(closest-side, var(--soft-bg, #fff) 0%, color-mix(in srgb, var(--soft-bg, #fff) 70%, transparent) 45%, transparent 100%);
+  background: radial-gradient(closest-side, var(--soft-bg, #fff) 0%, color-mix(in srgb, var(--soft-bg, #fff) 84%, transparent) 46%, color-mix(in srgb, var(--soft-bg, #fff) 38%, transparent) 74%, transparent 100%);
   pointer-events: none;
 }
 

@@ -870,7 +870,7 @@ const css = `
 .ir:active { cursor: grabbing; }
 .ir canvas { display: block; }
 .ir-copy { pointer-events: none !important; }
-.ir-scrim { --soft-bg: rgba(250, 247, 244, .86); }
+.ir-scrim { --soft-bg: rgba(252, 249, 247, .95); left: -170px !important; right: -170px !important; height: 620px !important; }
 .ir-copy .kicker i { background: var(--ir-accent); transition: background .6s; }
 .ir-kmode { display: inline-block; color: var(--fg); }
 .ir-copy h1 { font-size: clamp(40px, 4.6vw, 64px); }

@@ -29,7 +29,7 @@ const MODES: Mode[] = [
     en: 'Neon',
     sub: '高饱和染料在近黑底上涡旋，叠一层柔光',
     aside: 'curl 30 · glow',
-    p: { curl: 30, velDiss: 0.22, dyeDiss: 0.7, pressure: 0.8, threshold: 0.12, radius: 0.22, force: 5200, amount: 0.22 },
+    p: { curl: 24, velDiss: 0.2, dyeDiss: 0.3, pressure: 0.8, threshold: 0.12, radius: 0.24, force: 5200, amount: 0.26 },
     colors: ['#ff2a7a', '#ff5a36', '#ff2fd0', '#8a3dff', '#2f6bff', '#18d8ff'].map(hex),
   },
   {
@@ -172,7 +172,7 @@ function Fluid({ ptr, w, flush, modeIdx, kick }: { ptr: React.RefObject<Ptr>; w:
           const c = dye(0.75, t * 5, 1)
           sim.splat(x, y, Math.cos(a) * 520, Math.sin(a) * 520, c[0], c[1], c[2], P.radius * 1.1)
         }
-      } else for (let i = 0; i < 7; i++) randomSplat(1.2)
+      } else for (let i = 0; i < (mode.key === 'neon' ? 12 : 7); i++) randomSplat(1.2)
     }
 
     // mode switched → a few bursts in the new palette
@@ -237,7 +237,7 @@ function Fluid({ ptr, w, flush, modeIdx, kick }: { ptr: React.RefObject<Ptr>; w:
       const on = Math.sin(t * 0.8) > -0.35
       const gx = 0.5 + 0.33 * Math.sin(t * 0.41 + Math.sin(t * 0.17) * 1.6)
       const gy = 0.5 + 0.27 * Math.sin(t * 0.59 + 1.3) + 0.06 * Math.sin(t * 1.3)
-      if (on && s.gx >= 0) stroke(s.gx, s.gy, gx, gy, isInk ? 0.75 : 0.6)
+      if (on && s.gx >= 0) stroke(s.gx, s.gy, gx, gy, isInk ? 0.75 : mode.key === 'neon' ? 1 : 0.6)
       s.gx = on ? gx : -1
       s.gy = gy
       s.puff -= dt

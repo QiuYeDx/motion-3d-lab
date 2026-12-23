@@ -64,7 +64,7 @@ export default function ShapeMorph() {
     <div className="stage" style={{ background: 'radial-gradient(90% 70% at 50% 45%, #141a33 0%, #090b16 70%)' }}>
       <Canvas dpr={[1, 2]} camera={{ position: [0, 0, 8.5], fov: 45 }} gl={{ antialias: false, alpha: true }}>
         <Rig>
-          <MorphCloud ref={cloud} count={COUNT} initial={targets[0]} colors={shape.colors} size={52} />
+          <MorphCloud ref={cloud} count={COUNT} initial={targets[0]} colors={shape.colors} size={52} pointer />
         </Rig>
       </Canvas>
 
