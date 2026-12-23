@@ -52,7 +52,7 @@ export default function Home() {
             {demos
               .filter((d) => d.group === g.id)
               .map((d, i, list) => (
-                <Card key={d.id} demo={d} delay={i * 0.05} span={spanFor(i, list.length)} instant={returning} />
+                <Card key={d.id} demo={d} delay={(i % 3) * 0.05} span={spanFor(i, list.length)} instant={returning} />
               ))}
           </div>
         </section>
