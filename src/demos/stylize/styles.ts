@@ -49,6 +49,8 @@ export type StyleCat = 'print' | 'hand' | 'craft' | 'line' | 'digital' | 'imagin
 import { bloomTieDye, createTieDyeEffect, setTieDyeMode, tiedyeMeta, tiedyeModes, type TieDyeMode } from './effects/tiedye'
 import { createRadenEffect, radenMeta, radenModes, setRadenMode, type RadenMode } from './effects/raden'
 import { createRubbingEffect, restartRubbing, rubbingMeta, rubbingModes, setRubbingMode, type RubbingMode } from './effects/rubbing'
+import { createLedEffect, ledMeta, ledModes, setLedMode, type LedMode } from './effects/led'
+import { createFeltEffect, feltMeta, feltModes, setFeltMode, type FeltMode } from './effects/felt'
 import { createScratchEffect, scratchMeta, scratchModes, setScratchMode, type ScratchMode } from './effects/scratch'
 import { createDunhuangEffect, dunhuangMeta, dunhuangModes, setDunhuangMode, type DunhuangMode } from './effects/dunhuang'
 import { createMarquetryEffect, marquetryMeta, marquetryModes, setMarquetryMode, type MarquetryMode } from './effects/marquetry'
@@ -415,6 +417,16 @@ export const STYLES: StyleDef[] = [
     setMode: (fx, id) => setMarquetryMode(fx, id as MarquetryMode),
   },
   {
+    id: 'felt',
+    cat: 'craft',
+    short: '羊毛毡',
+    note: '羊毛纤维 · 毛边 · 针脚',
+    meta: feltMeta,
+    create: withBg(createFeltEffect, feltMeta.background),
+    modes: [...feltModes],
+    setMode: (fx, id) => setFeltMode(fx, id as FeltMode),
+  },
+  {
     id: 'toon',
     cat: 'line',
     short: '卡通',
@@ -545,6 +557,16 @@ export const STYLES: StyleDef[] = [
     create: withBg(createPcbEffect, pcbMeta.background),
     modes: [...pcbModes],
     setMode: (fx, id) => setPcbMode(fx, id as PcbMode),
+  },
+  {
+    id: 'led',
+    cat: 'digital',
+    short: 'LED 大屏',
+    note: '红绿蓝灯珠 · 模组拼缝',
+    meta: ledMeta,
+    create: withBg(createLedEffect, ledMeta.background),
+    modes: [...ledModes],
+    setMode: (fx, id) => setLedMode(fx, id as LedMode),
   },
   {
     id: 'thermal',
