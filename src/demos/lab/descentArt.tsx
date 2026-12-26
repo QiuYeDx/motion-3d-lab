@@ -69,9 +69,22 @@ export function Ridge({ seed, top, amp, h, peak, fill, fill2, snow, shade, rough
         <clipPath id={`${id}c`}>
           <path d={d} />
         </clipPath>
+        {/* the shadows have to dissolve before the mountain does, or they are left hanging in the sky */}
+        {fade && (
+          <linearGradient id={`${id}f`} gradientUnits="userSpaceOnUse" x1="0" y1={h * 0.26} x2="0" y2={h * 0.6}>
+            <stop offset="0" stopColor="#fff" />
+            <stop offset=".6" stopColor="#fff" stopOpacity=".3" />
+            <stop offset="1" stopColor="#fff" stopOpacity="0" />
+          </linearGradient>
+        )}
+        {fade && (
+          <mask id={`${id}m`} maskUnits="userSpaceOnUse" x="0" y="-60" width="1600" height={h + 60}>
+            <rect y="-60" width="1600" height={h + 60} fill={`url(#${id}f)`} />
+          </mask>
+        )}
       </defs>
       <path d={d} fill={`url(#${id})`} />
-      <g clipPath={`url(#${id}c)`}>
+      <g clipPath={`url(#${id}c)`} mask={fade ? `url(#${id}m)` : undefined}>
         {snow && <path d={sn} fill={snow} />}
         {shade && sh.map((q, i) => <path key={i} d={q} fill={`url(#${id}s)`} />)}
       </g>

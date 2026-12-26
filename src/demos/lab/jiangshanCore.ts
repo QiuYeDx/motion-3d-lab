@@ -284,7 +284,9 @@ export function craneGeometry() {
   return c.geometry()
 }
 
-export type Built = { peaks: THREE.BufferGeometry; props: THREE.BufferGeometry; falls: { x: number; y: number; w: number; h: number }[] }
+type Fall = { x: number; y: number; w: number; h: number }
+/** `peaks` from back to front; a fall belongs right after the mountain it runs down, so nearer hills still cover it */
+export type Built = { peaks: { geo: THREE.BufferGeometry; fall?: Fall }[]; props: THREE.BufferGeometry }
 
 /** where the set pieces stand; x is the camera position at which they are in the middle of the picture */
 export const PLACES = { fisher: 9, bridge: 23, fall: 36, hall: 47, end: 60 }
@@ -303,15 +305,21 @@ export function buildSheet(i: number): Built {
     list.sort((a, b) => b.y0 + b.H * 0.4 - (a.y0 + a.H * 0.4))
     return p
   }
-  const falls: Built['falls'] = []
+  const falls = new Map<Peak, Fall>()
   if (i === 2) {
     const p = own(PLACES.fall, 5.2, 1.12, 7.3)
-    falls.push({ x: p.x + 0.35, y: p.y0 + p.H * 0.4, w: 0.62, h: p.H * 0.72 })
+    falls.set(p, { x: p.x + 0.35, y: p.y0 + p.H * 0.4, w: 0.62, h: p.H * 0.72 })
     const q = own(8, 4, 0.86, 17.3)
-    falls.push({ x: q.x - 0.5, y: q.y0 + q.H * 0.36, w: 0.4, h: q.H * 0.6 })
+    falls.set(q, { x: q.x - 0.5, y: q.y0 + q.H * 0.36, w: 0.4, h: q.H * 0.6 })
   }
   const stand = i === 3 ? own(PLACES.hall, 4.3, 0.62, 21.1) : null
-  const top = (x: number) => list.reduce((m, p) => Math.max(m, crest(p, x)), -1e9)
+  const top = (x: number) => list.reduce((m, p) => Math.max(m, Math.abs(x - p.x) < p.w ? crest(p, x) : -1e9), -1e9)
+  /** the highest ground within `reach` of x, so that a building never ends up standing on the water */
+  const seat = (x: number, reach: number) => {
+    let best = x
+    for (let d = -reach; d <= reach; d += 0.1) if (top(x + d) - Math.abs(d) * 0.05 > top(best) - Math.abs(best - x) * 0.05) best = x + d
+    return best
+  }
 
   // trees along the crests and at the foot of the hills; the farther the sheet, the smaller and fewer
   if (i >= 1) {
@@ -332,24 +340,37 @@ export function buildSheet(i: number): Built {
     bridge(c, 9)
     c.at(PLACES.bridge, water + 0.42, 0.95)
     hall(c, 1.1, 2)
-    c.at(3.4, top(3.4) - 0.05, 0.6)
-    hall(c, 1, 1)
+    const x = seat(-1, 3.4)
+    if (top(x) > hh * (s.base + 0.05)) {
+      c.at(x, top(x) - 0.08, 0.6)
+      hall(c, 1, 1)
+    }
   }
   if (i === 3 && stand) {
-    const put = (dx: number, s0: number, f: (c: Cutter) => void) => {
+    const put = (dx: number, s0: number, half: number, f: (c: Cutter) => void) => {
       const x = PLACES.hall + dx
-      c.at(x, top(x) - 0.1, s0)
+      // sunk into the slope far enough for both ends of the terrace to touch it
+      const low = Math.min(top(x - half), top(x + half))
+      c.at(x, top(x) - 0.1 - (top(x) - low) * 0.6, s0)
       f(c)
     }
-    put(0.1, 1.5, (k) => hall(k, 1.5, 3))
-    put(-1.9, 1.15, (k) => hall(k, 1.1, 2))
-    put(1.9, 1.05, (k) => hall(k, 1.2, 1))
-    put(3.1, 1.9, pagoda)
+    put(0.1, 1.5, 1, (k) => hall(k, 1.5, 3))
+    put(-1.9, 1.15, 0.6, (k) => hall(k, 1.1, 2))
+    put(1.9, 1.05, 0.6, (k) => hall(k, 1.2, 1))
+    put(3.1, 1.9, 0.27, pagoda)
   }
   if (i === 2)
-    for (const x of [1.5, 21, 52]) {
-      c.at(x, top(x) - 0.08, 1.7)
+    for (const at of [1.5, 21, 52]) {
+      const x = seat(at, 2)
+      c.at(x, Math.min(top(x - 0.26), top(x + 0.26)) - 0.12, 1.7)
       pagoda(c)
     }
-  return { peaks: peakGeometry(list, hh), props: c.geometry(), falls }
+  const peaks: Built['peaks'] = []
+  let from = 0
+  list.forEach((p, k) => {
+    if (!falls.has(p) && k < list.length - 1) return
+    peaks.push({ geo: peakGeometry(list.slice(from, k + 1), hh), fall: falls.get(p) })
+    from = k + 1
+  })
+  return { peaks, props: c.geometry() }
 }

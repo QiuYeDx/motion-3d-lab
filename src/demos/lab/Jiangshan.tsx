@@ -197,6 +197,7 @@ void main() {
 const GOLD_VERT = COMMON + /* glsl */ `
 attribute vec4 aRnd;
 uniform float uPx;
+uniform vec2 uSlot;
 varying vec3 vW;
 varying float vR;
 void main() {
@@ -210,6 +211,8 @@ void main() {
   vec4 v = viewMatrix * vec4(p, 1.0);
   gl_Position = projectionMatrix * v;
   gl_PointSize = uPx * (0.02 + 0.03 * aRnd.w) / -v.z;
+  // drawn once per gap between two sheets: only the flakes that float in this gap
+  if (z > uSlot.x || z <= uSlot.y) gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
 }`
 const GOLD = COMMON + /* glsl */ `
 varying vec3 vW;
@@ -221,6 +224,8 @@ void main() {
   float k = step(max(abs(c.x), abs(c.y)), 0.3);
   gl_FragColor = vec4(mix(uPal[6], vec3(1.0, 0.9, 0.62), 0.4 + 0.6 * abs(sin(a * 1.3))), k * uGold * 0.85 * seen(vW));
 }`
+
+const CRANES = -37 // they fly between the second sheet and the third
 
 type Ctl = { x: MotionValue<number>; open: MotionValue<number>; px: MotionValue<number>; py: MotionValue<number> }
 
@@ -270,7 +275,7 @@ function Painting({ ctl, mode }: { ctl: Ctl; mode: Mode }) {
       fall: mat(FLAT_VERT, FALL),
       boat: mat(PROP_VERT, PROP, { uBirds: { value: 0 } }),
       bird: mat(PROP_VERT, PROP, { uBirds: { value: 1 } }),
-      gold: mat(GOLD_VERT, GOLD, { uPx: { value: 1 } }),
+      gold: SHEETS.map((s, i) => mat(GOLD_VERT, GOLD, { uPx: { value: 1 }, uSlot: { value: new THREE.Vector2(SHEETS[i + 1]?.z ?? 0, s.z) } })),
       dust,
       ray,
       rayMat: new THREE.LineBasicMaterial({ transparent: true, depthTest: false, depthWrite: false, toneMapped: false }),
@@ -283,12 +288,12 @@ function Painting({ ctl, mode }: { ctl: Ctl; mode: Mode }) {
   }, [])
   const BOATS = useMemo(
     () => [
-      { x: PLACES.fisher, z: -13.2, k: 4, s: 0.95, sail: false, v: 0.05 },
-      { x: PLACES.fisher + 4.6, z: -20.2, k: 3, s: 1.1, sail: true, v: -0.07 },
-      { x: 17.4, z: -20.2, k: 3, s: 1.15, sail: true, v: 0.06 },
-      { x: 29.5, z: -13.2, k: 4, s: 0.9, sail: false, v: -0.05 },
-      { x: 40, z: -20.2, k: 3, s: 1.1, sail: true, v: 0.05 },
-      { x: PLACES.end - 2, z: -13.2, k: 4, s: 1.05, sail: true, v: 0.08 },
+      { x: PLACES.fisher, k: 4, s: 0.95, sail: false, v: 0.05 },
+      { x: PLACES.fisher + 4.6, k: 3, s: 1.1, sail: true, v: -0.07 },
+      { x: 17.4, k: 3, s: 1.15, sail: true, v: 0.06 },
+      { x: 29.5, k: 4, s: 0.9, sail: false, v: -0.05 },
+      { x: 40, k: 3, s: 1.1, sail: true, v: 0.05 },
+      { x: PLACES.end - 2, k: 4, s: 1.05, sail: true, v: 0.08 },
     ],
     [],
   )
@@ -309,31 +314,32 @@ function Painting({ ctl, mode }: { ctl: Ctl; mode: Mode }) {
     u.uTime.value = clock.t
     u.uOpen.value = o
     u.uCam.value.set(X, Y, TAN * (aspect < 0.8 ? aspect + (0.8 - aspect) * Math.min(1, o * 2) : Math.min(aspect, 1.78)), TAN)
-    S.gold.uniforms.uPx.value = (size.height * dpr) / TAN / 2
+    for (const m of S.gold) m.uniforms.uPx.value = (size.height * dpr) / TAN / 2
     // the viewer's camera: identical to the painting's when closed, off to the side when open
     const yaw = -o * (aspect < 0.8 ? 0.82 : 1.02)
     const pitch = o * 0.3
-    const dist = 32 + o * (aspect < 0.8 ? 186 : 88)
+    const dist = 32 + o * (aspect < 0.8 ? 250 : 88)
     camera.position.set(X + Math.sin(yaw) * Math.cos(pitch) * dist, Y + Math.sin(pitch) * dist, -32 + Math.cos(yaw) * Math.cos(pitch) * dist)
     camera.lookAt(X, Y, -32)
-    ;(camera as THREE.PerspectiveCamera).setViewOffset(size.width, size.height, o * (aspect < 0.8 ? 0 : -0.045) * size.width, o * (aspect < 0.8 ? 0.09 : 0.0) * size.height, size.width, size.height)
+    ;(camera as THREE.PerspectiveCamera).setViewOffset(size.width, size.height, o * (aspect < 0.8 ? -0.1 : -0.045) * size.width, o * (aspect < 0.8 ? 0.09 : 0.0) * size.height, size.width, size.height)
     // the desk behind the opened stack
     const a = u.uPal.value[0]
     const b = u.uPal.value[1]
     S.desk.setRGB(a.x * 0.35 + b.x * 0.65, a.y * 0.35 + b.y * 0.65, a.z * 0.35 + b.z * 0.65, THREE.SRGBColorSpace)
     gl.setClearColor(S.desk, 1)
-    for (const s of S.sheets) s.built.peaks.boundingSphere ??= new THREE.Sphere(new THREE.Vector3(), 1e6)
     boats.current.forEach((m, i) => {
       const b = BOATS[i]
       if (!m) return
-      const hh = -b.z * TAN
-      m.position.set(b.x + Math.sin(clock.t * b.v + i) * 1.6, hh * (SHEETS[b.k].base - 0.09) + Math.sin(clock.t * 1.1 + i) * 0.03, b.z)
+      const s = SHEETS[b.k]
+      // the group already stands at the sheet's depth. Below the feet of its hills, so it always sails in front of them
+      m.position.set(b.x + Math.sin(clock.t * b.v + i) * 1.6, -s.z * TAN * (s.base - 0.15) + Math.sin(clock.t * 1.1 + i) * 0.03, 0)
       m.rotation.z = Math.sin(clock.t * 0.9 + i * 2) * 0.03
-      m.scale.set(b.s * (b.v < 0 ? -1 : 1), b.s, 1)
+      // it points where it is going, and swings round slowly at either end
+      m.scale.set(b.s * Math.tanh(Math.cos(clock.t * b.v + i) * Math.sign(b.v) * 9), b.s, 1)
     })
     // the cranes cross the sky at their own pace and come round again
     const lap = ((clock.t * 0.75 + 14) % 60) - 30
-    cranes.current!.position.set(X * 0.72 + lap + (POSTER ? 17 : 0), 2.5 + Math.sin(clock.t * 0.3) * 0.4, -18)
+    cranes.current!.position.set(X * 0.425 + (lap + (POSTER ? 17 : 0)) * 2.05, 5.1 + Math.sin(clock.t * 0.3) * 0.8, CRANES)
     // edges of the view pyramid
     const P = S.ray.attributes.position as THREE.BufferAttribute
     const c = u.uCam.value
@@ -347,25 +353,29 @@ function Painting({ ctl, mode }: { ctl: Ctl; mode: Mode }) {
     S.rayMat.opacity = o * 0.5
     rays.current!.visible = o > 0.01
   })
-  let order = 1
+  // Nothing here writes depth, so the drawing order has to be the depth order: ten slots per sheet, far to near.
+  const slot = (i: number) => (i + 1) * 10
   return (
     <>
       <mesh geometry={S.quad} material={S.back} position={[REACH / 2, 0, -66]} scale={[260, 60, 1]} renderOrder={0} frustumCulled={false} />
       {S.sheets.map((s, i) => (
         <group key={i} position-z={s.z}>
-          <mesh geometry={S.quad} material={s.silk} position={[REACH / 2, 0, -0.02]} scale={[REACH + s.hh * 8, s.hh * 2.6, 1]} renderOrder={order++} frustumCulled={false} />
-          <mesh geometry={s.built.peaks} material={s.peak} renderOrder={order++} frustumCulled={false} />
-          {s.built.falls.map((f, j) => (
-            <mesh key={j} geometry={S.quad} material={S.fall} position={[f.x, f.y, 0]} scale={[f.w, f.h, 1]} renderOrder={order} frustumCulled={false} />
+          <mesh geometry={S.quad} material={s.silk} position={[REACH / 2, 0, -0.02]} scale={[REACH + s.hh * 8, s.hh * 2.6, 1]} renderOrder={slot(i)} frustumCulled={false} />
+          {s.built.peaks.map(({ geo, fall: f }, j) => (
+            <group key={j}>
+              <mesh geometry={geo} material={s.peak} renderOrder={slot(i) + 1 + j * 2} frustumCulled={false} />
+              {f && <mesh geometry={S.quad} material={S.fall} position={[f.x, f.y, 0]} scale={[f.w, f.h, 1]} renderOrder={slot(i) + 2 + j * 2} frustumCulled={false} />}
+            </group>
           ))}
-          <mesh geometry={s.built.props} material={s.prop} renderOrder={++order} frustumCulled={false} />
-          {BOATS.map((b, j) => b.k === i && <mesh key={`b${j}`} ref={(m) => void (boats.current[j] = m)} position-z={0} geometry={b.sail ? S.sailG : S.boatG} material={S.boat} renderOrder={order + 1} frustumCulled={false} />)}
-          {(order += 2) && null}
+          <mesh geometry={s.built.props} material={s.prop} renderOrder={slot(i) + 7} frustumCulled={false} />
+          {BOATS.map((b, j) => b.k === i && <mesh key={`b${j}`} ref={(m) => void (boats.current[j] = m)} geometry={b.sail ? S.sailG : S.boatG} material={S.boat} renderOrder={slot(i) + 8} frustumCulled={false} />)}
         </group>
       ))}
-      <mesh ref={cranes} geometry={S.craneG} material={S.bird} renderOrder={11} frustumCulled={false} scale={0.9} />
-      <points geometry={S.dust} material={S.gold} renderOrder={60} frustumCulled={false} />
-      <lineSegments ref={rays} geometry={S.ray} material={S.rayMat} renderOrder={61} frustumCulled={false} />
+      <mesh ref={cranes} geometry={S.craneG} material={S.bird} renderOrder={slot(SHEETS.filter((s) => s.z < CRANES).length - 1) + 9} frustumCulled={false} scale={1.85} />
+      {S.gold.map((m, i) => (
+        <points key={i} geometry={S.dust} material={m} renderOrder={slot(i) + 9} frustumCulled={false} />
+      ))}
+      <lineSegments ref={rays} geometry={S.ray} material={S.rayMat} renderOrder={90} frustumCulled={false} />
     </>
   )
 }
@@ -518,6 +528,7 @@ const css = `
 .qls-how h2 { margin: 0; font: 600 clamp(26px, 3vw, 40px)/1.15 var(--display); letter-spacing: -.02em; }
 .qls-how p { margin: 14px 0 0; font-size: 15px; line-height: 1.75; color: var(--fg-2); }
 .qls-stops { position: absolute; left: 24px; bottom: 26px; display: flex; gap: 2px; padding: 0 6px; border-radius: 10px; background: color-mix(in srgb, var(--soft-bg) 62%, transparent); white-space: nowrap; transition: background .6s; }
+.qls .hint { padding: 6px 9px; margin: 0 -9px -6px 0; border-radius: 10px; background: color-mix(in srgb, var(--soft-bg) 62%, transparent); }
 .qls-stops button { flex: none; border: 0; background: none; padding: 8px 9px; font: 500 13px/1 var(--sans); color: var(--fg-2); opacity: .8; cursor: pointer; transition: opacity .3s, color .3s; }
 .qls-stops button[aria-pressed='true'] { color: var(--fg); opacity: 1; box-shadow: inset 0 -2px 0 -0.5px #b8372a; }
 @media (max-width: 760px) {

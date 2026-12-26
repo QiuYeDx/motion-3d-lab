@@ -12,7 +12,7 @@ import { Angler, Balloon, Cabin, Cliff, Climber, Cloud, Fish, Floor, Goose, Hill
 type Item = {
   /** the screen it belongs to */
   s: number
-  /** centre in % of the width, top in % of the height, at that moment */
+  /** centre in % of the width, top in % of the height, at that moment (`afloat`: the top of the swell it sits in) */
   x: number
   y: number
   /** 1 = moves with the page, less = far away, more = close to the eye */
@@ -28,6 +28,7 @@ type Item = {
   blur?: number
   z?: number
   flip?: boolean
+  afloat?: boolean
   /** extra px to the side on a phone */
   ph?: number
   el: ReactNode
@@ -70,10 +71,11 @@ const ITEMS: Item[] = [
   { s: 3.62, x: 22, y: 24, v: 1.25, w: 1300, dx: 8, z: 12, blur: 2, el: <Cloud seed={41} w={1000} under="#f7ead6" /> },
   { s: 3.66, x: 82, y: 44, v: 1.35, w: 1400, dx: -8, z: 12, blur: 2, el: <Cloud seed={44} w={1000} under="#f7ead6" /> },
   // 4 · sea level: far swells first; the water itself starts at the nearest one
+  // a boat shares place and speed with the swell drawn right after it, so that swell always hides the bottom of its hull
+  { s: 4, x: 24, y: 36, v: 0.62, w: 'clamp(54px, 6vw, 84px)', bob: 2, dx: 6, z: 11, on: [3.2, 9], afloat: true, el: <Sailboat /> },
   { s: 4, x: 50, y: 36, v: 0.62, w: WIDE, z: 11, el: <Wave seed={1} h={1500} a="#8fd3dc" b="#4fb3c9" amp={9} len={100} /> },
-  { s: 4, x: 72, y: 17, v: 0.72, w: 'clamp(150px, 17vw, 250px)', bob: 7, dx: -5, z: 12, on: [3.2, 9], el: <Sailboat /> },
+  { s: 4, x: 72, y: 41, v: 0.74, w: 'clamp(150px, 17vw, 250px)', bob: 4, dx: -5, z: 12, on: [3.2, 9], afloat: true, el: <Sailboat /> },
   { s: 4, x: 50, y: 41, v: 0.74, w: WIDE, z: 12, dx: 1.2, el: <Wave seed={2} h={1500} a="#5cc0d2" b="#2f9dbd" foam="rgba(255,255,255,.7)" amp={15} len={160} /> },
-  { s: 4, x: 24, y: 34, v: 0.8, w: 'clamp(54px, 6vw, 84px)', bob: 5, dx: 6, z: 12, on: [3.2, 9], el: <Sailboat /> },
   // 5 · the sunlit zone
   ...school(4.8, 40, 46, '#ffb648', '#ef7f3b', 0.72, 58, 1, 1),
   ...school(5.1, 70, 30, '#8fe0ee', '#3f9fce', 0.58, 38, -1, 4),
@@ -195,7 +197,9 @@ export default function Descent() {
         const h = n.offsetHeight
         const wide = it.w === WIDE
         // the lettering takes the upper half of a phone, so creatures move down out of its way
-        let y = ((it.y + (phone && !wide && it.s >= 1 && it.s < 8 ? 22 : 0)) / 100 - rel * it.v) * H
+        let y = ((it.y + (phone && !wide && !it.afloat && it.s >= 1 && it.s < 8 ? 22 : 0)) / 100 - rel * it.v) * H
+        // a swell's line lies 60 / 1600 of its width below its top edge
+        if (it.afloat) y += (60 / 1600) * Math.max(W * 1.07, 1260) - h * 0.95
         const o = it.on ? smooth(it.on[0], it.on[0] + 0.25, cam) * (1 - smooth(it.on[1] - 0.35, it.on[1], cam)) : 1
         const off = y > H + 30 || y + h < -30 || o <= 0
         css(n, 'visibility', off ? 'hidden' : 'visible')
@@ -247,7 +251,7 @@ export default function Descent() {
         const o = i === LAST ? smooth(-0.42, -0.12, d) : (1 - smooth(0.2, 0.42, d)) * smooth(-0.5, -0.2, d)
         css(c, 'visibility', o <= 0.002 ? 'hidden' : 'visible')
         css(c, 'opacity', o.toFixed(3))
-        css(c, 'transform', `translate3d(0,${(-d * 130).toFixed(1)}px,0)`)
+        css(c, 'transform', `translate3d(0,${(-d * (d > 0 ? 16 : 130)).toFixed(1)}px,0)`)
       })
       const m = Math.round(metres(cam))
       if (num.current) num.current.textContent = `${m < 0 ? '−' : ''}${Math.abs(m).toLocaleString('en-US')}`
@@ -331,7 +335,7 @@ export default function Descent() {
         ))}
         <div ref={water} className="ds-water">
           <svg viewBox="0 0 1600 90" preserveAspectRatio="none" aria-hidden>
-            <path className="ds-crest" d="M-200 60q60-8 104-30 4 32 96 30t104-30q4 32 96 30t104-30q4 32 96 30t104-30q4 32 96 30t104-30q4 32 96 30t104-30q4 32 96 30t104-30q4 32 96 30t104-30q4 32 96 30t104-30q4 32 96 30V92H-200Z" />
+            <path className="ds-crest" d="M-200 60q60-8 104-30 4 32 96 30t104-30q4 32 96 30t104-30q4 32 96 30t104-30q4 32 96 30t104-30q4 32 96 30t104-30q4 32 96 30t104-30q4 32 96 30t104-30q4 32 96 30t104-30q4 32 96 30V120H-200Z" />
           </svg>
           <div />
         </div>

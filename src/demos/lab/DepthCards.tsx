@@ -356,7 +356,10 @@ export default function DepthCards() {
       }}
     >
       <style>{css}</style>
-      <motion.div className="dc-glow" style={{ left: gx, top: gy }} />
+      {/* the glow is larger than the page and follows the pointer: clipped here, or it would make the stage scroll */}
+      <div className="dc-air" aria-hidden>
+        <motion.div className="dc-glow" style={{ left: gx, top: gy }} />
+      </div>
       <div className="dc-row">
         {cards.map((c, i) => (
           <Card key={c.title} i={i} n={cards.length} light={light} {...c} />
@@ -373,6 +376,7 @@ export default function DepthCards() {
 
 const css = `
 .dc-stage { user-select: none; -webkit-user-select: none; overflow: hidden auto; background: #101018; color: var(--fg); display: flex; flex-direction: column; justify-content: center; align-items: center; gap: clamp(26px, 4.6vh, 48px); padding: 84px 24px 56px; }
+.dc-air { position: absolute; inset: 0; overflow: clip; pointer-events: none; }
 .dc-glow { position: absolute; width: 1100px; height: 1100px; margin: -550px 0 0 -550px; pointer-events: none; background: radial-gradient(closest-side, rgba(128, 118, 210, .30), rgba(128, 118, 210, 0)); }
 .dc-head { position: relative; text-align: center; }
 .dc-head h1 { margin: 0; font: 600 clamp(28px, 3.1vw, 44px)/1.1 var(--display); letter-spacing: -0.025em; }
