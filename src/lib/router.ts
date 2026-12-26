@@ -6,8 +6,27 @@ const read = () => window.location.hash.replace(/^#\/?/, '').split('?')[0]
 /** shared-element name used by the clicked gallery card and the demo page */
 export const STAGE_VT = 'demo-stage'
 
-/** the demo the visitor came back from — Home names that card so the page shrinks into it */
-export const nav = { lastDemo: '', homeScroll: 0 }
+/** the demo the visitor came back from — Home names that card so the page shrinks into it — and how the index was left */
+export const nav = { lastDemo: '', homeScroll: 0, homeQuery: '' }
+
+/** ids of the last few demos opened, newest first */
+export const recent = {
+  list(): string[] {
+    try {
+      const v = JSON.parse(localStorage.getItem('lab-recent') ?? '[]')
+      return Array.isArray(v) ? v.filter((x) => typeof x === 'string') : []
+    } catch {
+      return []
+    }
+  },
+  add(id: string) {
+    try {
+      localStorage.setItem('lab-recent', JSON.stringify([id, ...recent.list().filter((x) => x !== id)].slice(0, 8)))
+    } catch {
+      /* storage may be blocked; the list is only a convenience */
+    }
+  },
+}
 
 type VTDocument = Document & { startViewTransition?: (cb: () => void) => { finished: Promise<void> } }
 
@@ -47,5 +66,5 @@ export function useHashRoute() {
 }
 
 export const go = (id: string) => {
-  window.location.hash = id ? `/${id}` : '/'
+  window.location.hash = id ? `/${id}` : `/${nav.homeQuery}`
 }

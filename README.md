@@ -12,7 +12,9 @@ pnpm build
 
 发布到 GitHub Pages：`pnpm deploy:pages`。脚本以 `/motion-3d-lab/` 为 base 构建，并把 `dist/` 强推到 `gh-pages` 分支（Pages 设置为“从分支部署”，不消耗 Actions 额度）。
 
-目录页按三组列出全部 demo；进入 demo 后 `Esc` 返回目录，`Alt + ← / →` 切换上一个 / 下一个。
+目录页是一面小图墙，可以按做法（五组）和题材 / 用途 / 玩法交叉筛选，也能搜索，中文、英文、拼音和首字母都行（`tuxing`、`txh`）。右上角切换成大图加说明。筛选条件写在地址里，可以直接分享，例如 [`#/?t=animal`](https://qiuyedx.github.io/motion-3d-lab/#/?t=animal)。
+
+快捷键：目录页 `/` 搜索、方向键在小图间移动；demo 里 `Esc` 返回目录，`Alt + ← / →` 切换上一个 / 下一个，`⌘ / Ctrl + K` 直接搜别的 demo。
 
 ## Demo 一览（171 个，五组）
 
@@ -195,14 +197,17 @@ pnpm build
 ```
 src/
   App.tsx                 hash 路由 + AnimatePresence 页面切换
-  components/             Home 目录、DemoPage 外壳、Seg（layoutId 分段控件）、BigLabel
+  components/             Home / Catalog 目录、Peek 悬停详情、QuickSearch 站内搜索、DemoPage 外壳、Seg、BigLabel
   demos/registry.ts       所有 demo 的元数据（新增 demo 只需在这里登记）
+  demos/topics.ts         每个 demo 一行：题材标签 | 额外的搜索词（漏了也能显示，开发时控制台会提醒）
+  lib/search.ts           搜索打分；lib/pinyin.ts 用浏览器自带的中文排序反查拼音，不带字典
   demos/iso|particles|lab 各 demo
   lib/iso.tsx             IsoRig：正交等距相机，按视口适配缩放并用 setViewOffset 给文案让位
   lib/MorphCloud.tsx      通用粒子变形组件：Motion 管进度，Shader 管逐粒子延迟与扰动
   lib/shapes.ts           点云生成器（球、环面结、螺旋、马鞍、晶格、星系、莫比乌斯、文字采样）
   lib/fit.ts              竖屏下缩小居中场景
-public/posters/           目录卡片封面（由下方脚本截取）
+public/posters/           封面 1280×800（由下方脚本截取）
+public/thumbs/            目录小图 400×250，由 `pnpm thumbs` 从封面生成
 ```
 
 ### 卡片 ↔ demo 的共享元素转场
@@ -240,6 +245,8 @@ FORMAT=webp node --experimental-websocket shot.mjs ../public/posters 1280x800 10
 ```
 
 URL 带 `?poster` 时等距场景会居中，`body.poster` 会隐藏所有 UI 叠层。
+
+截完封面运行 `pnpm thumbs`，补上缺的或过期的小图（用本机的 Chrome，不需要装别的）；没有小图时目录会先用封面顶上。
 
 ## 接下来可以试的方向
 

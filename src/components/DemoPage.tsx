@@ -1,7 +1,9 @@
 import { Suspense, useEffect, useRef, useState } from 'react'
 import { motion } from 'motion/react'
 import { demos, type DemoMeta } from '../demos/registry'
-import { go, STAGE_VT } from '../lib/router'
+import { go, nav, recent, STAGE_VT } from '../lib/router'
+import QuickSearch from './QuickSearch'
+import { SearchIcon } from './Thumb'
 
 export default function DemoPage({ demo }: { demo: DemoMeta }) {
   const i = demos.indexOf(demo)
@@ -11,9 +13,17 @@ export default function DemoPage({ demo }: { demo: DemoMeta }) {
   // the gallery poster covers the stage while the chunk loads and the first frames settle,
   // so the card → page morph lands on a picture instead of an empty canvas
   const [ready, setReady] = useState(false)
+  const [searching, setSearching] = useState(false)
+
+  useEffect(() => recent.add(demo.id), [demo.id])
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'k' && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault()
+        setSearching(true)
+        return
+      }
       if ((e.target as HTMLElement)?.closest?.('input, textarea')) return
       if (e.key === 'Escape') go('')
       if (e.key === 'ArrowRight' && e.altKey) go(next.id)
@@ -46,7 +56,7 @@ export default function DemoPage({ demo }: { demo: DemoMeta }) {
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay: 0.15, duration: 0.4, ease: [0.23, 1, 0.32, 1] }}
       >
-        <a className="chip chip-back" href="#/" aria-label="返回目录">
+        <a className="chip chip-back" href={`#/${nav.homeQuery}`} aria-label="返回目录">
           <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
             <path d="M8.5 3 4.5 7l4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
           </svg>
@@ -58,6 +68,9 @@ export default function DemoPage({ demo }: { demo: DemoMeta }) {
           <em>{demo.en}</em>
         </span>
         <span className="chip-pager">
+          <button className="chip" aria-label="搜索 demo" title="搜索（⌘ / Ctrl + K）" onClick={() => setSearching(true)}>
+            <SearchIcon />
+          </button>
           <a className="chip" href={`#/${prev.id}`} aria-label={`上一个：${prev.title}`} title={prev.title}>
             <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden>
               <path d="M8.5 3 4.5 7l4 4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
@@ -70,6 +83,7 @@ export default function DemoPage({ demo }: { demo: DemoMeta }) {
           </a>
         </span>
       </motion.nav>
+      {searching && <QuickSearch current={demo} onClose={() => setSearching(false)} />}
     </div>
   )
 }
