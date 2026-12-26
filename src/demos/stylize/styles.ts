@@ -49,6 +49,7 @@ export type StyleCat = 'print' | 'hand' | 'craft' | 'line' | 'digital' | 'imagin
 import { bloomTieDye, createTieDyeEffect, setTieDyeMode, tiedyeMeta, tiedyeModes, type TieDyeMode } from './effects/tiedye'
 import { createRadenEffect, radenMeta, radenModes, setRadenMode, type RadenMode } from './effects/raden'
 import { createRubbingEffect, restartRubbing, rubbingMeta, rubbingModes, setRubbingMode, type RubbingMode } from './effects/rubbing'
+import { bambooMeta, bambooModes, createBambooEffect, setBambooMode, type BambooMode } from './effects/bamboo'
 import { createLedEffect, ledMeta, ledModes, setLedMode, type LedMode } from './effects/led'
 import { createFeltEffect, feltMeta, feltModes, setFeltMode, type FeltMode } from './effects/felt'
 import { createScratchEffect, scratchMeta, scratchModes, setScratchMode, type ScratchMode } from './effects/scratch'
@@ -425,6 +426,16 @@ export const STYLES: StyleDef[] = [
     create: withBg(createFeltEffect, feltMeta.background),
     modes: [...feltModes],
     setMode: (fx, id) => setFeltMode(fx, id as FeltMode),
+  },
+  {
+    id: 'bamboo',
+    cat: 'craft',
+    short: '竹编',
+    note: '深浅竹篾 · 挑压显影',
+    meta: bambooMeta,
+    create: withBg(createBambooEffect, bambooMeta.background),
+    modes: [...bambooModes],
+    setMode: (fx, id) => setBambooMode(fx, id as BambooMode),
   },
   {
     id: 'toon',
