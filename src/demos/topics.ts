@@ -8,7 +8,7 @@ import { demos, type DemoMeta, type Group } from './registry'
  */
 
 export type Topic =
-  | 'hero' | 'product' | 'ui' | 'data' | 'story'
+  | 'landing' | 'hero' | 'product' | 'ui' | 'data' | 'story'
   | 'play' | 'yours' | 'sound'
   | 'nature' | 'space' | 'animal' | 'city' | 'machine' | 'craft' | 'china' | 'paint' | 'light' | 'type' | 'screen' | 'science'
 
@@ -16,6 +16,7 @@ export const topicRows: { label: string; topics: { id: Topic; label: string }[] 
   {
     label: '用途',
     topics: [
+      { id: 'landing', label: '落地页区块' },
       { id: 'hero', label: '首屏主视觉' },
       { id: 'product', label: '讲产品' },
       { id: 'ui', label: '界面组件' },
@@ -66,13 +67,13 @@ const TABLE: Record<string, string> = {
   'iso-builder': 'play yours city | 编辑器 建造 地图',
   'iso-factory': 'product data machine | 传送带 工业 生产线',
   'iso-fold': 'hero city | 盗梦空间 大楼',
-  'iso-onboarding': 'product ui | 新手引导 清单 任务 进度',
+  'iso-onboarding': 'landing product ui | 新手引导 清单 任务 进度',
   'iso-metro': 'data city | 火车 列车 换乘 路线图',
   'iso-shop': 'product data city | 物流 快递 仓库 机器人 电商',
   'iso-maze': 'play science | 算法 寻路 A星 游戏',
   'iso-park': 'city play | 摩天轮 过山车 夜景 游乐场',
   'iso-seasons': 'hero nature | 春天 夏天 秋天 冬天 樱花 下雪 天气',
-  'iso-exploded': 'product machine story | 相机 拆解 拆开 镜头',
+  'iso-exploded': 'landing product machine story | 相机 拆解 拆开 镜头',
   'iso-railway': 'city machine play | 火车 列车 道岔 轨道',
   'iso-cafe': 'city story | 咖啡 店铺 时间轴 昼夜',
   'iso-datacenter': 'product data | 服务器 机柜 云计算 扩容',
@@ -81,6 +82,7 @@ const TABLE: Record<string, string> = {
   'iso-lighthouse': 'nature play | 船 海 夜晚 礁石 灯',
   'iso-ski': 'nature play | 雪 缆车 冬天 山',
   'iso-ants': 'animal nature play | 蚂蚁 昆虫 地下 剖面 蘑菇',
+  'iso-pricing': 'landing product ui city | 定价 价格表 套餐 订阅 saas 办公楼 pricing',
 
   'particle-morph': 'hero | 粒子 形状 变形',
   'particle-plane': 'hero | 粒子 波浪 背景',
@@ -88,7 +90,7 @@ const TABLE: Record<string, string> = {
   'particle-attractor': 'hero science | 混沌 洛伦兹 蝴蝶效应 轨迹',
   'particle-type': 'hero type yours | 粒子 标题 文字',
   'particle-flow': 'hero | 粒子 背景 鼠标 流动',
-  'particle-globe': 'hero product data | 地图 世界 全球 城市 saas',
+  'particle-globe': 'landing hero product data | 地图 世界 全球 城市 saas',
   'particle-voxel': 'hero | 方块 像素 爱心',
   'particle-audio': 'sound yours | 音乐 频谱 麦克风 播放器',
   'particle-hourglass': 'play | 沙子 时间 计时',
@@ -108,10 +110,11 @@ const TABLE: Record<string, string> = {
   'particle-jellyfish': 'animal nature hero | 海洋 深海 发光',
   'particle-tornado': 'nature play | 风暴 天气 牛 谷仓',
   'particle-saturn': 'space science hero | 行星 卫星 宇宙 引力 冰',
+  'particle-cta': 'landing ui play | 按钮 行动号召 页尾 结尾 注册 五彩纸屑 欢迎',
 
   'shader-glass': 'hero light type | 透明 折射 背景',
-  'shader-orb': 'hero product ui | ai 助手 语音 智能 球',
-  'shader-gradient': 'hero | 背景 配色 颜色 流动',
+  'shader-orb': 'landing hero product ui | ai 助手 语音 智能 球',
+  'shader-gradient': 'landing hero | 背景 配色 颜色 流动',
   'shader-ribbon': 'hero | 背景 丝绸 安静',
   'shader-fluid': 'hero play | 水墨 颜料 烟 鼠标',
   'shader-holo': 'product ui light | 会员卡 信用卡 镭射 卡片 金融',
@@ -136,6 +139,7 @@ const TABLE: Record<string, string> = {
   'shader-lenticular': 'light animal | 猫 宇航员 卡片 荷花 贴纸',
   'shader-depthphoto': 'yours ui | 图片 上传 视差 景深 对焦',
   'shader-snowflake': 'nature science hero | 下雪 冬天 圣诞 冰 结晶',
+  'shader-beam': 'landing hero product light | 激光 光束 雾 发布 部署 saas 首页',
 
   'stylize-switch': 'paint | 画风 滤镜 对比 全部风格',
   'shader-halftone': 'paint | 网点 海报 riso 丝网',
@@ -192,7 +196,7 @@ const TABLE: Record<string, string> = {
   'stylize-led': 'screen animal city | 金鱼 广告牌 大屏 字幕',
   'stylize-bamboo': 'china craft animal | 熊猫 竹子 编织 传统 非遗',
 
-  'lab-scroll': 'story product hero | 滚动 礼盒 scrollytelling',
+  'lab-scroll': 'landing story product hero | 滚动 礼盒 scrollytelling',
   'lab-css-iso': 'ui product | 界面 卡片 css 轻量',
   'lab-tilt': 'ui | 卡片 视差 热气球 鲸鱼',
   'lab-physics': 'hero play type | 积木 字母 掉落 重力',
@@ -200,13 +204,13 @@ const TABLE: Record<string, string> = {
   'lab-tunnel': 'hero space | 星空 穿越 隧道 速度',
   'lab-origami': 'craft product | 盒子 包装 纸',
   'lab-cloth': 'play | 旗子 布料 风',
-  'lab-timeline': 'story product | 里程碑 历史 发展历程 滚动',
+  'lab-timeline': 'landing story product | 里程碑 历史 发展历程 滚动',
   'lab-prism': 'science light | 彩虹 光学 牛顿 三棱镜',
   'lab-shatter': 'play light sound | 破碎 玻璃 裂纹',
-  'lab-config': 'product ui | 耳机 换色 电商 配置',
-  'lab-curtain': 'product hero | 发布会 新品 揭幕 布',
+  'lab-config': 'landing product ui | 耳机 换色 电商 配置',
+  'lab-curtain': 'landing product hero | 发布会 新品 揭幕 布',
   'lab-domino': 'play | 骨牌 连锁反应 物理',
-  'lab-coverflow': 'ui product | 轮播 相册 专辑 carousel',
+  'lab-coverflow': 'landing ui product | 轮播 相册 专辑 carousel',
   'lab-book': 'ui | 画册 杂志 翻页 作品集',
   'lab-cube': 'play sound | 益智 还原 解谜',
   'lab-ropes': 'ui | 导航 菜单 吊牌',
@@ -224,10 +228,13 @@ const TABLE: Record<string, string> = {
   'lab-fourier': 'science yours animal play | 猫 圆 数学 手绘',
   'lab-jiangshan': 'china story paint | 国画 山水 视差 长卷',
   'lab-window': 'light story city | 视差 火车 小镇 玩具 圣诞 裸眼3d',
-  'lab-descent': 'story nature | 视差 滚动 深海 珠峰 鲸鱼',
-  'lab-gallery': 'ui | 视差 图片 轮播 作品集 相册',
+  'lab-descent': 'landing story nature | 视差 滚动 深海 珠峰 鲸鱼',
+  'lab-gallery': 'landing ui | 视差 图片 轮播 作品集 相册',
   'lab-watch': 'machine product | 手表 齿轮 钟表 时间 擒纵',
   'lab-stringart': 'craft yours animal | 猫 照片 钉子 线 眼睛 鹦鹉 上传',
+  'lab-bento': 'landing product ui | 便当 宫格 功能介绍 特性 网格 信封 锁 开关',
+  'lab-laptop': 'landing hero product story sound | 海浪 白噪音 笔记本 电脑 macbook 滚动 屏幕 样机',
+  'lab-phone': 'landing product ui | 手机 iphone app 应用 截图 样机 地图 散步',
 }
 
 export type Entry = { demo: DemoMeta; no: number; topics: Topic[]; words: string[] }
